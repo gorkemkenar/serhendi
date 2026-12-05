@@ -1,5 +1,5 @@
-// SİLİVRİ SERHENDİ - PWA Servis Çalışanı (Service Worker v8)
-const CACHE_NAME = 'serhendi-cari-v8';
+// SİLİVRİ SERHENDİ - PWA Servis Çalışanı (Service Worker v9)
+const CACHE_NAME = 'serhendi-cari-v9';
 
 self.addEventListener('install', () => {
   self.skipWaiting();
