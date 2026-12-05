@@ -81,7 +81,7 @@ export default function StatementTab({
         <div className="print-area bg-white border border-slate-200 rounded-2xl shadow-sm p-3.5 sm:p-6 space-y-5 overflow-hidden">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 pb-4 border-b-2 border-[#0f6b36]">
             <div className="flex items-start gap-2.5">
-              <SilivriSerhendiLogo className="w-10 h-11 shrink-0" showText={false} />
+              <SilivriSerhendiLogo className="w-11 h-11 shrink-0" showText={false} />
               <div className="min-w-0">
                 <div className="text-[10px] sm:text-[11px] font-bold tracking-wider text-[#b8952b] truncate">
                   SİLİVRİ SERHENDİ • BİRİM & CARİ TAKİP SİSTEMİ

@@ -41,8 +41,8 @@ export default function LoginPage({ onLogin }) {
     <div className="min-h-screen flex items-center justify-center serhendi-login-bg p-4">
       <div className="w-full max-w-sm bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl border border-emerald-900/15 overflow-hidden">
         <div className="bg-slate-900 px-6 py-5 flex items-center gap-3">
-          <div className="bg-white rounded-2xl p-1.5">
-            <SilivriSerhendiLogo className="w-9 h-10" showText={false} />
+          <div className="bg-white rounded-2xl p-1">
+            <SilivriSerhendiLogo className="w-10 h-10" showText={false} />
           </div>
           <div>
             <div className="text-white font-black tracking-wide">SİLİVRİ SERHENDİ</div>

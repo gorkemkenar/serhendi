@@ -707,7 +707,7 @@ export default function App() {
     return (
       <div className="min-h-screen flex items-center justify-center serhendi-bg">
         <div className="flex flex-col items-center gap-3 animate-pulse">
-          <SilivriSerhendiLogo className="w-14 h-16" showText={false} />
+          <SilivriSerhendiLogo className="w-16 h-16" showText={false} />
           <span className="text-sm font-bold text-slate-500">Yükleniyor...</span>
         </div>
       </div>
@@ -745,7 +745,7 @@ export default function App() {
       {/* ÜST BAŞLIK */}
       <header className="no-print sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-3">
-          <SilivriSerhendiLogo className="w-9 h-10 sm:w-11 sm:h-12" />
+          <SilivriSerhendiLogo className="w-10 h-10 sm:w-11 sm:h-11" />
           <div className="flex items-center gap-2 sm:gap-3">
             <div className="hidden md:flex flex-col items-end leading-tight">
               <span className="text-sm font-bold text-slate-800 truncate max-w-[220px]">{currentUser.name}</span>
