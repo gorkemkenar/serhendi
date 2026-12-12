@@ -140,6 +140,12 @@ export const IconArrowDownLeft = ({ className = 'w-5 h-5' }) => (
   </Svg>
 );
 
+export const IconMenu = ({ className = 'w-5 h-5' }) => (
+  <Svg className={className} strokeWidth={2.2}>
+    <path d="M4 6h16M4 12h16M4 18h16" />
+  </Svg>
+);
+
 export const IconX = ({ className = 'w-5 h-5' }) => (
   <Svg className={className}>
     <path d="M18 6 6 18M6 6l12 12" />

@@ -9,6 +9,7 @@ import {
   IconEye,
   IconFileText,
   IconLogOut,
+  IconMenu,
   IconShield,
   IconSmartphone,
   IconTable,
@@ -52,6 +53,7 @@ export default function App() {
 
   // --- ARAYÜZ DURUMU ---
   const [activeTab, setActiveTab] = useState('units');
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [unitViewMode, setUnitViewMode] = useState('table');
   const [unitSearch, setUnitSearch] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
@@ -93,6 +95,7 @@ export default function App() {
     setTransactions([]);
     setUsers([]);
     setActiveTab('units');
+    setIsMenuOpen(false);
     setUnitFilter('ALL');
     setItemFilter('ALL');
     setTypeFilter('ALL');
@@ -351,6 +354,7 @@ export default function App() {
       setToken(token);
       setCurrentUser(user);
       setActiveTab('units');
+      setIsMenuOpen(false);
       setStatementUnitId(user.unitId || '');
       notify(`Giriş yapıldı: ${user.name}`);
       await loadData(user);
@@ -702,6 +706,23 @@ export default function App() {
     setIsInstallModalOpen(true);
   };
 
+  const roleInfo = getRoleBadge(currentUser?.role);
+  const RoleIcon = roleInfo.Icon;
+
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setIsMenuOpen(false);
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isMenuOpen]);
+
   // --- RENDER ---
   if (booting) {
     return (
@@ -723,9 +744,6 @@ export default function App() {
     );
   }
 
-  const roleInfo = getRoleBadge(currentUser.role);
-  const RoleIcon = roleInfo.Icon;
-
   const tabs = [
     { key: 'units', label: 'Cariler & Bakiyeler', Icon: IconBuilding, count: visibleUnitsWithSummary.length },
     { key: 'ledger', label: 'Cari Hareketler', Icon: IconTable, count: filteredTransactions.length },
@@ -738,29 +756,38 @@ export default function App() {
       : [])
   ];
 
+  const currentTabInfo = tabs.find((t) => t.key === activeTab) || tabs[0];
+  const CurrentTabIcon = currentTabInfo.Icon;
+
   return (
     <div className="min-h-screen serhendi-bg text-slate-900">
       {toast && <Toast toast={toast} onClose={() => setToast(null)} />}
 
       {/* ÜST BAŞLIK */}
       <header className="no-print sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-3">
-          <SilivriSerhendiLogo className="w-10 h-10 sm:w-11 sm:h-11" />
-          <div className="flex items-center gap-2 sm:gap-3">
-            <div className="hidden md:flex flex-col items-end leading-tight">
-              <span className="text-sm font-bold text-slate-800 truncate max-w-[220px]">{currentUser.name}</span>
-              <span className={`mt-0.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold border ${roleInfo.cls}`}>
-                <RoleIcon className="w-3 h-3" />
-                {roleInfo.label}
-              </span>
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 sm:gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
+            <button
+              type="button"
+              onClick={() => setIsMenuOpen(true)}
+              aria-label="Menüyü Aç"
+              aria-expanded={isMenuOpen}
+              className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-[#0f6b36] border border-slate-200 hover:border-emerald-200 active:scale-95 transition shrink-0 cursor-pointer"
+            >
+              <IconMenu className="w-5 h-5" />
+            </button>
+            <SilivriSerhendiLogo className="w-10 h-10 sm:w-11 sm:h-11" />
+            <div className="hidden lg:inline-flex items-center gap-1.5 ml-2 px-3 py-1 rounded-xl bg-emerald-50/80 border border-emerald-200/80 text-xs font-bold text-[#0f6b36]">
+              <CurrentTabIcon className="w-3.5 h-3.5" />
+              <span>{currentTabInfo.label}</span>
             </div>
-            <span className={`md:hidden inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-bold border ${roleInfo.cls}`}>
-              <RoleIcon className="w-3 h-3" />
-              {roleInfo.short}
-            </span>
+          </div>
+
+          <div className="hidden sm:flex items-center gap-2.5 shrink-0">
             <button
               onClick={handleInstallClick}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-50 hover:bg-emerald-100 text-[#0f6b36] border border-emerald-200 transition cursor-pointer"
+              title="Telefona İndir / Ana Ekrana Ekle"
+              className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-50 hover:bg-emerald-100 text-[#0f6b36] border border-emerald-200 transition cursor-pointer"
             >
               <IconSmartphone />
               <span className="hidden lg:inline">Telefona İndir / Ana Ekrana Ekle</span>
@@ -768,40 +795,133 @@ export default function App() {
             </button>
             <button
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-white transition cursor-pointer"
+              title="Çıkış Yap"
+              className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-white transition cursor-pointer"
             >
               <IconLogOut />
-              <span className="hidden sm:inline">Çıkış Yap</span>
-              <span className="sm:hidden">Çıkış</span>
+              <span>Çıkış Yap</span>
             </button>
           </div>
         </div>
+      </header>
 
-        {/* SEKMELER */}
-        <nav className="max-w-7xl mx-auto px-3 sm:px-6 flex gap-1 overflow-x-auto -mb-px">
-          {tabs.map(({ key, label, Icon: TabIcon, count }) => (
+      {/* SOLDAN AÇILIR YAN MENÜ (DRAWER NAVBAR) */}
+      <div
+        className={`no-print fixed inset-0 z-50 transition-opacity duration-300 ${
+          isMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        }`}
+        aria-hidden={!isMenuOpen}
+      >
+        {/* Karartma Arka Planı */}
+        <div
+          onClick={() => setIsMenuOpen(false)}
+          className="absolute inset-0 bg-slate-900/50 backdrop-blur-[2px]"
+        />
+
+        {/* Sol Menü Paneli */}
+        <aside
+          className={`relative h-full w-72 sm:w-80 max-w-[85vw] bg-white shadow-2xl border-r border-slate-200 flex flex-col transition-transform duration-300 ease-out ${
+            isMenuOpen ? 'translate-x-0' : '-translate-x-full'
+          }`}
+          aria-label="Ana Menü"
+        >
+          {/* Panel Üst Başlık */}
+          <div className="px-4 py-3.5 border-b border-slate-200 flex items-center justify-between gap-2">
+            <SilivriSerhendiLogo className="w-9 h-9" />
             <button
-              key={key}
-              onClick={() => setActiveTab(key)}
-              className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl border-t border-x transition whitespace-nowrap cursor-pointer ${
-                activeTab === key ? 'bg-slate-50 text-[#0f6b36] border-slate-200' : 'text-slate-600 border-transparent hover:text-slate-900 hover:bg-slate-100'
-              }`}
+              type="button"
+              onClick={() => setIsMenuOpen(false)}
+              aria-label="Menüyü Kapat"
+              className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 transition shrink-0 cursor-pointer"
             >
-              <TabIcon />
-              {label}
-              {count !== undefined && (
-                <span
-                  className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold ${
-                    activeTab === key ? 'bg-[#0f6b36] text-white' : 'bg-slate-200 text-slate-600'
+              <IconX className="w-4 h-4" />
+            </button>
+          </div>
+
+          {/* Kullanıcı Bilgisi */}
+          <div className="px-4 py-3 bg-slate-50 border-b border-slate-200/80 flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <div className="text-xs font-extrabold text-slate-800 truncate">{currentUser.name}</div>
+              <div className="text-[11px] text-slate-500 truncate">@{currentUser.username}</div>
+            </div>
+            <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold border shrink-0 ${roleInfo.cls}`}>
+              <RoleIcon className="w-3 h-3" />
+              {roleInfo.short || roleInfo.label}
+            </span>
+          </div>
+
+          {/* Menü Bağlantıları */}
+          <nav className="flex-1 overflow-y-auto p-3 space-y-1.5">
+            <div className="px-2 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+              Menü
+            </div>
+            {tabs.map(({ key, label, Icon: TabIcon, count }) => {
+              const active = activeTab === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => {
+                    setActiveTab(key);
+                    setIsMenuOpen(false);
+                  }}
+                  className={`w-full flex items-center justify-between gap-3 px-3.5 py-3 rounded-xl text-sm font-bold transition cursor-pointer ${
+                    active
+                      ? 'bg-emerald-50 text-[#0f6b36] border border-emerald-200 shadow-xs'
+                      : 'text-slate-700 border border-transparent hover:bg-slate-100 hover:text-slate-900'
                   }`}
                 >
-                  {count}
-                </span>
-              )}
+                  <span className="flex items-center gap-3 min-w-0">
+                    <span
+                      className={`inline-flex items-center justify-center w-8 h-8 rounded-lg shrink-0 ${
+                        active ? 'bg-[#0f6b36] text-white' : 'bg-slate-100 text-slate-600'
+                      }`}
+                    >
+                      <TabIcon className="w-4 h-4" />
+                    </span>
+                    <span className="truncate">{label}</span>
+                  </span>
+                  {count !== undefined && (
+                    <span
+                      className={`px-2 py-0.5 rounded-lg text-xs font-extrabold shrink-0 ${
+                        active ? 'bg-[#0f6b36] text-white' : 'bg-slate-200/80 text-slate-600'
+                      }`}
+                    >
+                      {count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* Panel Alt İşlemler */}
+          <div className="p-3 border-t border-slate-200 space-y-2 bg-slate-50/60">
+            <button
+              type="button"
+              onClick={() => {
+                setIsMenuOpen(false);
+                handleInstallClick();
+              }}
+              className="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-[#0f6b36] border border-emerald-200 transition cursor-pointer"
+            >
+              <IconSmartphone />
+              <span>Telefona İndir / Ana Ekrana Ekle</span>
             </button>
-          ))}
-        </nav>
-      </header>
+            <button
+              type="button"
+              onClick={() => {
+                setIsMenuOpen(false);
+                handleLogout();
+              }}
+              className="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white transition cursor-pointer"
+            >
+              <IconLogOut />
+              <span>Çıkış Yap</span>
+            </button>
+          </div>
+        </aside>
+      </div>
 
       <main className="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4">
         {/* 5. GÜVENLİK YANLIŞ YAPILANDIRMASI UYARISI (Varsayılan Şifre Uyarısı - Sadece Yönetici/Admin) */}
